@@ -1,8 +1,8 @@
 {
   "artifact": "internal/mediaprobe/mediainfo.wasm.gz",
-  "sha256": "57a444760d6de47263cd2e8df74b1dda830cefcc3467004698a18abe3bc80b02",
-  "size_bytes": 1923497,
-  "uncompressed_wasm_sha256": "4681a2925ab0b7f9fdaef1eef612df08c97d57f8068de9cdc3071ca577f78bc0",
+  "sha256": "d920dc2e442b55b686c141dfec475a59f17496a97830910eeb81ecdf7e96a6a3",
+  "size_bytes": 1923494,
+  "uncompressed_wasm_sha256": "c12a912df9d00668370fdcbdd2cdc0f77364e7fe1de25afe674ebbdbd59e0b20",
   "exec_model": "wasi reactor (wasm32-wasi, -mexec-model=reactor)",
   "rebuild": "scripts/build/build-mediainfo-wasm.sh",
   "toolchain": {

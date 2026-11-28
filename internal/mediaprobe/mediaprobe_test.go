@@ -144,6 +144,20 @@ func TestProbeJSONStreamsAcrossChunks(t *testing.T) {
 	requireFacts(t, raw, "Matroska", "HEVC", "AAC")
 }
 
+func TestProbeJSONHonorsGoToSeek(t *testing.T) {
+	t.Setenv("PATH", "")
+	// LeadingPadding forces MediaInfo to request an Open_Buffer_Continue_GoTo_Get
+	// jump across multiple chunks to reach Info/Tracks. Without calling
+	// Open_Buffer_Init(size, offset) after seeking, MediaInfo repeats the same
+	// GoTo offset forever and fails the seek-loop budget.
+	path := mediaprobetest.WriteMatroska(t, t.TempDir(), "seek.mkv", mediaprobetest.Options{LeadingPadding: 3 * streamChunkSize})
+	raw, err := ProbeJSON(context.Background(), path, DefaultMaxOutputBytes)
+	if err != nil {
+		t.Fatalf("ProbeJSON with GoTo seek: %v", err)
+	}
+	requireFacts(t, raw, "Matroska", "HEVC", "AAC")
+}
+
 func TestProbeJSONCorruptData(t *testing.T) {
 	t.Setenv("PATH", "")
 	path := filepath.Join(t.TempDir(), "garbage.mkv")

@@ -30,6 +30,7 @@
 - Movie subscriptions show “Waiting for import” until the file enters the library. After import, they show 1/1 with a full progress bar and appear under “Completed” in bulk management.
 - Auto Search in the metadata dialog now uses the title in the search box. It preselects the suggested season when available and leaves the binding unchanged until you confirm.
 - Candidate cards in the metadata match dialog now use separate columns: long titles and original titles clip inside the card instead of overflowing sideways or sitting under the EP list button and the selected mark.
+- Fixed embedded MediaInfo probing on large MKV/MP4 files that trigger cross-chunk GoTo seeks by passing the new stream offset back to Open_Buffer_Init after seeking.
 
 ## Important
 

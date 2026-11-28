@@ -90,11 +90,11 @@ std::uint32_t mi_set_output_json(std::uint32_t h) {
 }
 
 MI_EXPORT(mi_open_buffer_init)
-std::uint32_t mi_open_buffer_init(std::uint32_t h, std::uint64_t file_size) {
+std::uint32_t mi_open_buffer_init(std::uint32_t h, std::uint64_t file_size, std::uint64_t file_offset) {
     if (h == 0) {
         return 0;
     }
-    return static_cast<std::uint32_t>(Handle(h)->Open_Buffer_Init(file_size, 0));
+    return static_cast<std::uint32_t>(Handle(h)->Open_Buffer_Init(file_size, file_offset));
 }
 
 // Feeds the next chunk located at ptr/len inside the module's linear memory.

@@ -166,7 +166,10 @@ func instantiate(ctx context.Context) (*probeModule, error) {
 	}
 	if initialize := module.ExportedFunction("_initialize"); initialize != nil {
 		if _, err := initialize.Call(ctx); err != nil {
-			module.Close(ctx)
+			module.Close(context.Background())
+			if ctx.Err() != nil {
+				return nil, ctx.Err()
+			}
 			return nil, fmt.Errorf("%w: _initialize: %v", ErrUnavailable, err)
 		}
 	} else {
@@ -291,7 +294,7 @@ func ProbeJSON(ctx context.Context, path string, maxOutputBytes int64) ([]byte, 
 	if _, err := pm.call(ctx, pm.setOutputJSON, handle); err != nil {
 		return nil, err
 	}
-	if status, err := pm.call(ctx, pm.openBufferInit, handle, uint64(stat.Size())); err != nil {
+	if status, err := pm.call(ctx, pm.openBufferInit, handle, uint64(stat.Size()), 0); err != nil {
 		return nil, err
 	} else if status == 0 {
 		return nil, fmt.Errorf("%w: Open_Buffer_Init rejected the input", ErrProbeFailed)
@@ -372,20 +375,25 @@ func (pm *probeModule) stream(ctx context.Context, file *os.File, size int64, ha
 		}
 		offset += int64(n)
 
+		if status&statusFinalized != 0 {
+			return nil
+		}
+
 		goTo, err := pm.call(ctx, pm.bufferGoToGet, handle)
 		if err != nil {
 			return err
 		}
 		if goTo != noGoTo {
-			if goTo > uint64(1<<63-1) {
-				return fmt.Errorf("%w: GoTo offset out of range", ErrProbeFailed)
+			if goTo >= uint64(size) {
+				return nil
 			}
 			offset = int64(goTo)
+			// Notify MediaInfoLib of the new stream offset so it clears its
+			// pending GoTo state before the next Open_Buffer_Continue call.
+			if _, err := pm.call(ctx, pm.openBufferInit, handle, uint64(size), goTo); err != nil {
+				return err
+			}
 		} else if readErr == io.EOF {
-			return nil
-		}
-
-		if status&statusFinalized != 0 {
 			return nil
 		}
 	}

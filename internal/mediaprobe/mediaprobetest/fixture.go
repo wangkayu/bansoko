@@ -22,6 +22,10 @@ type Options struct {
 	VideoCodec string
 	// AudioCodec is the Matroska audio CodecID, e.g. "A_AAC".
 	AudioCodec string
+	// LeadingPadding places an EBML Void of that many bytes before Info and
+	// Tracks so MediaInfo issues an Open_Buffer_Continue_GoTo_Get seek across
+	// chunks to reach the track headers.
+	LeadingPadding int
 	// TailPadding appends that many bytes of EBML Void after the segment
 	// header, so tests can push the file past a reader's chunk size.
 	TailPadding int
@@ -96,19 +100,16 @@ func WriteMatroska(t *testing.T, dir, name string, opts Options) string {
 		))
 	})
 
-	segmentBody := master(
+	var segmentBody []byte
+	if opts.LeadingPadding > 0 {
+		segmentBody = append(segmentBody, voidElem(opts.LeadingPadding)...)
+	}
+	segmentBody = append(segmentBody, master(
 		leaf(func(e *ebml) { e.elem(0x1549A966, info) }), // Info
 		tracks,
-	)
+	)...)
 	if opts.TailPadding > 0 {
-		var pad ebml
-		pad.id(0xEC) // Void
-		pad.buf = append(pad.buf, 0x01)
-		var b [8]byte
-		binary.BigEndian.PutUint64(b[:], uint64(opts.TailPadding))
-		pad.buf = append(pad.buf, b[1:]...)
-		pad.buf = append(pad.buf, make([]byte, opts.TailPadding)...)
-		segmentBody = append(segmentBody, pad.buf...)
+		segmentBody = append(segmentBody, voidElem(opts.TailPadding)...)
 	}
 
 	var file ebml
@@ -190,6 +191,17 @@ func master(children ...[]byte) []byte {
 		out.buf = append(out.buf, child...)
 	}
 	return out.buf
+}
+
+func voidElem(size int) []byte {
+	var pad ebml
+	pad.id(0xEC) // Void
+	pad.buf = append(pad.buf, 0x01)
+	var b [8]byte
+	binary.BigEndian.PutUint64(b[:], uint64(size))
+	pad.buf = append(pad.buf, b[1:]...)
+	pad.buf = append(pad.buf, make([]byte, size)...)
+	return pad.buf
 }
 
 func leaf(build func(e *ebml)) []byte {
