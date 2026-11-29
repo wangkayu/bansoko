@@ -1214,6 +1214,57 @@ class FrozenIdentityTests(unittest.TestCase):
                         release.read_moving_image_identity("repo@sha256:digest", "arm64")
 
 
+    def test_pre_version_command_image_uses_strict_oci_fallback(self):
+        commit = "e481e9ba9" + "f" * 31
+        ident = {"lane": "stable", "version": "0.3.1", "release_id": "v0.3.1", "sha": "b" * 40, "sequence": 42}
+        for arch in ("amd64", "arm64"):
+            image = {"Os": "linux", "Architecture": arch, "Config": {"Labels": {
+                "org.opencontainers.image.version": "0.2.3",
+                "org.opencontainers.image.revision": commit,
+                "org.opencontainers.image.source": "https://github.com/" + release.UPSTREAM_REPOSITORY,
+            }}}
+            with (self.subTest(arch=arch),
+                  patch.object(release, "read_image_version", side_effect=release.subprocess.CalledProcessError(1, "docker")),
+                  patch.object(release, "run", return_value=json.dumps(image))):
+                actual = release.read_moving_image_identity("repo@sha256:digest", arch)
+                self.assertEqual(actual, {"version": "0.2.3", "commit": commit, "lane": "unordered", "legacy_lane": "stable"})
+                release.guard_moving_identity(actual, ident)
+
+    def test_pre_version_command_historical_test_tag_uses_oci_suffix(self):
+        commit = "123456789" + "a" * 31
+        ident = {"lane": "test", "version": "0.3.1-test.42", "release_id": "v0.3.1-test.42",
+                 "sha": "b" * 40, "sequence": 42}
+        image = {"Os": "linux", "Architecture": "amd64", "Config": {"Labels": {
+            "org.opencontainers.image.version": "0.2.1-dev-" + commit[:9],
+            "org.opencontainers.image.revision": commit,
+            "org.opencontainers.image.source": "https://github.com/" + release.UPSTREAM_REPOSITORY,
+        }}}
+        with (patch.object(release, "read_image_version", side_effect=release.subprocess.CalledProcessError(1, "docker")),
+              patch.object(release, "run", return_value=json.dumps(image))):
+            actual = release.read_moving_image_identity("repo@sha256:digest", "amd64")
+            self.assertEqual(actual["version"], "0.2.1-dev")
+            self.assertEqual(actual["legacy_lane"], "test")
+            release.guard_moving_identity(actual, ident)
+
+    def test_pre_version_command_oci_fallback_stays_fail_closed(self):
+        commit = "e481e9ba9" + "f" * 31
+        labels = {"org.opencontainers.image.version": "0.2.3",
+                  "org.opencontainers.image.revision": commit,
+                  "org.opencontainers.image.source": "https://github.com/" + release.UPSTREAM_REPOSITORY}
+        for wrong in (
+            {"org.opencontainers.image.source": "https://example.invalid/repo"},
+            {"org.opencontainers.image.revision": "short"},
+            {"org.opencontainers.image.version": "latest"},
+            {"org.opencontainers.image.version": "0.2.3-abcdef123"},
+            {"org.opencontainers.image.version": None},
+        ):
+            image = {"Os": "linux", "Architecture": "amd64", "Config": {"Labels": {**labels, **wrong}}}
+            with (self.subTest(wrong=wrong),
+                  patch.object(release, "read_image_version", side_effect=release.subprocess.CalledProcessError(1, "docker")),
+                  patch.object(release, "run", return_value=json.dumps(image)),
+                  self.assertRaises(RuntimeError)):
+                release.read_moving_image_identity("repo@sha256:digest", "amd64")
+
     def test_historical_test_tag_uses_runtime_version_and_oci_commit_suffix(self):
         commit = "123456789" + "a" * 31
         ident = {"lane": "test", "version": "0.3.0-test.42", "release_id": "v0.3.0-test.42",

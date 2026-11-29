@@ -395,37 +395,65 @@ def read_image_version(ref, architecture):
                "--entrypoint", "/app/bansoko-server", ref, "version", "--json")
 
 
+def legacy_oci_moving_identity(labels):
+    """Identify a pre-version-command image using only strict OCI evidence."""
+    if labels.get("org.opencontainers.image.source") != "https://github.com/" + UPSTREAM_REPOSITORY:
+        fail("cannot prove pre-version-command moving tag identity")
+    commit = labels.get("org.opencontainers.image.revision") or ""
+    if not re.fullmatch(r"[0-9a-f]{40}", commit):
+        fail("pre-version-command moving tag has no full source commit")
+    oci_version = labels.get("org.opencontainers.image.version") or ""
+    stable = r"[0-9]+\.[0-9]+\.[0-9]+"
+    if re.fullmatch(stable, oci_version):
+        version, lane = oci_version, "stable"
+    else:
+        test = re.fullmatch(r"(" + stable + r"(?:-dev)?)-([0-9a-f]{9})", oci_version)
+        if test is None or test.group(2) != commit[:9]:
+            fail("pre-version-command moving tag version is not a proven stable or historical test identity")
+        version, lane = test.group(1), "test"
+    return {"version": version, "commit": commit, "lane": "unordered", "legacy_lane": lane}
+
 def read_moving_image_identity(pinned, architecture):
-    raw = read_image_version(pinned, architecture)
+    try:
+        raw = read_image_version(pinned, architecture)
+    except subprocess.CalledProcessError:
+        # Images predating the version command cannot emit JSON (or the older
+        # four-line text). Their OCI labels may still prove identity strictly;
+        # the new immutable image has already passed its own binary and boot
+        # checks before this moving-tag read is attempted.
+        raw = None
     config = decode_json(run("docker", "image", "inspect", "--format", "{{json .}}", pinned))
     if (config.get("Os"), config.get("Architecture")) != ("linux", architecture):
         fail("moving tag image config is on the wrong platform")
     labels = config["Config"].get("Labels") or {}
-    try:
-        actual = json.loads(raw)
-    except json.JSONDecodeError:
-        # This is the four-line version command shipped before ordered builds.
-        legacy = re.fullmatch(
-            r"bansoko (\S+) \(commit ([0-9a-f]{40})\)\n"
-            r"target schema version: [a-z0-9_.-]+\nembedded frontend: (?:true|false)\n"
-            r"platform: linux/" + re.escape(architecture), raw,
-        )
-        if legacy is None or labels.get("org.opencontainers.image.source") != "https://github.com/" + UPSTREAM_REPOSITORY:
-            fail("cannot prove pre-sequence moving tag identity")
-        version, commit = legacy.groups()
-        oci_version = labels.get("org.opencontainers.image.version")
-        if oci_version == version:
-            lane = "stable"
-        elif oci_version == version + "-" + commit[:9]:
-            lane = "test"
-        else:
-            fail("pre-sequence moving tag version differs from its pinned OCI config")
-        actual = {"version": version, "commit": commit, "lane": "unordered", "legacy_lane": lane}
+    if raw is None:
+        actual = legacy_oci_moving_identity(labels)
     else:
-        if not isinstance(actual, dict) or (actual.get("platform"), actual.get("architecture")) != ("linux", architecture):
-            fail("moving tag binary is on the wrong platform")
-        if actual.get("version") != labels.get("org.opencontainers.image.version"):
-            fail("moving tag binary version differs from its pinned OCI config")
+        try:
+            actual = json.loads(raw)
+        except json.JSONDecodeError:
+            # This is the four-line version command shipped before ordered builds.
+            legacy = re.fullmatch(
+                r"bansoko (\S+) \(commit ([0-9a-f]{40})\)\n"
+                r"target schema version: [a-z0-9_.-]+\nembedded frontend: (?:true|false)\n"
+                r"platform: linux/" + re.escape(architecture), raw,
+            )
+            if legacy is None or labels.get("org.opencontainers.image.source") != "https://github.com/" + UPSTREAM_REPOSITORY:
+                fail("cannot prove pre-sequence moving tag identity")
+            version, commit = legacy.groups()
+            oci_version = labels.get("org.opencontainers.image.version")
+            if oci_version == version:
+                lane = "stable"
+            elif oci_version == version + "-" + commit[:9]:
+                lane = "test"
+            else:
+                fail("pre-sequence moving tag version differs from its pinned OCI config")
+            actual = {"version": version, "commit": commit, "lane": "unordered", "legacy_lane": lane}
+        else:
+            if not isinstance(actual, dict) or (actual.get("platform"), actual.get("architecture")) != ("linux", architecture):
+                fail("moving tag binary is on the wrong platform")
+            if actual.get("version") != labels.get("org.opencontainers.image.version"):
+                fail("moving tag binary version differs from its pinned OCI config")
     if (not actual.get("version") or actual.get("commit") != labels.get("org.opencontainers.image.revision")
             or not re.fullmatch(r"[0-9a-f]{40}", actual.get("commit") or "")):
         fail("moving tag binary identity differs from its pinned OCI config")
