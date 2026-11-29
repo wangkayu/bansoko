@@ -1,0 +1,11 @@
+{
+  "schema_version": "update-channel-1",
+  "channel": "stable",
+  "release_id": "v0.3.0",
+  "version": "0.3.0",
+  "release_sequence": 334,
+  "manifest_url": "https://raw.githubusercontent.com/wangkayu/bansoko/update-channel/arm64/0.3.0/release-manifest.json",
+  "manifest_digest": "b8a815550ef66a0ee2fe72fc231e7e93aef1829403bf0e670f96acbc38355856",
+  "source_commit": "6e1472c976e4793ff119ef5bdcfefbf186b22e3e",
+  "published_at": "2026-11-29T15:46:40Z"
+}
