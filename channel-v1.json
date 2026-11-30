@@ -1,11 +1,11 @@
 {
   "schema_version": "update-channel-1",
   "channel": "test",
-  "release_id": "v0.3.2-test.337",
-  "version": "0.3.2-test.337",
-  "release_sequence": 337,
-  "manifest_url": "https://raw.githubusercontent.com/wangkayu/bansoko/update-channel-test/0.3.2-test.337/release-manifest.json",
-  "manifest_digest": "29503be0022b8834dc94cd2b7056793bfd7705081de74ad0221317a793ef4df9",
-  "source_commit": "5d7d1852f9676f61975260e46bb59ddb1a641b11",
-  "published_at": "2026-11-30T01:55:45Z"
+  "release_id": "v0.3.3-test.338",
+  "version": "0.3.3-test.338",
+  "release_sequence": 338,
+  "manifest_url": "https://raw.githubusercontent.com/wangkayu/bansoko/update-channel-test/0.3.3-test.338/release-manifest.json",
+  "manifest_digest": "078ed50e2ed7a5c813fbd645afb08d5b0306790b8176b0b5654e7d7879b6e093",
+  "source_commit": "2787c73e0a4cb5f1da55e02eddac4103ace04753",
+  "published_at": "2026-11-30T02:44:02Z"
 }
