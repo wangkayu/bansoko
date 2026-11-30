@@ -24,23 +24,21 @@ export const ANIBT_TAG_DIMENSIONS = [
 export type AniBTTagDimension = (typeof ANIBT_TAG_DIMENSIONS)[number];
 
 /**
- * The candidate values shipped with the version. resolution, subtitle, language and format
- * follow the values AniBT's own magnet filter offers; the rest are every value observed across
- * the 2026 spring/summer/autumn seasons. The server's classification table splits customTag
- * into codec through subformat and this matches that table; customTag values outside the table
- * go to tag (other) and have no presets.
+ * resolution, subtitle, language and format follow AniBT's magnet filters.
+ * The remaining presets mirror the server's customTag classification table and
+ * expand as new values are observed. Unclassified values stay in tag (other).
  */
 export const ANIBT_TAG_PRESETS: Record<AniBTTagDimension, readonly string[]> = {
   resolution: ["4K", "2160p", "1080p", "720p", "480p", "360p"],
   subtitle: ["EXTERNAL", "INTERNAL", "EMBEDDED", "NONE"],
   language: ["CHS", "CHT", "JP", "EN", "KO", "ES", "PT", "FR", "DE", "IT", "RU", "AR", "HI", "ID", "MS", "TH", "VI", "TL", "TR", "PL", "UK"],
   format: ["MKV", "MP4", "AVI", "WEBM"],
-  codec: ["HEVC", "AVC", "AV1"],
+  codec: ["HEVC", "AVC", "AV1", "VP9"],
   bitdepth: ["10bit", "8bit"],
-  audio: ["AAC", "FLAC", "OPUS"],
-  source: ["WEB-DL", "WEBRip"],
-  platform: ["CR", "Baha", "B-Global", "BILIBILI", "ABEMA", "NF", "CTHP"],
-  subformat: ["PGS"],
+  audio: ["AAC", "FLAC", "OPUS", "EAC3"],
+  source: ["WEB-DL", "WEBRip", "BDRip", "TVRip"],
+  platform: ["CR", "Baha", "B-Global", "BILIBILI", "ABEMA", "NF", "CTHP", "AMZN", "ADN", "TVer", "DSNP", "HIDIVE", "U-NEXT"],
+  subformat: ["PGS", "ASS", "SRT"],
   tag: [],
 };
 

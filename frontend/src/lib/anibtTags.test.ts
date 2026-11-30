@@ -32,12 +32,16 @@ describe("AniBT 标签原因", () => {
 describe("AniBT 标签词表", () => {
   it("customTag 按服务端分类表拆成子类型，「其他」没有预设", () => {
     expect(ANIBT_TAG_DIMENSIONS).toEqual(["resolution", "subtitle", "language", "format", "codec", "bitdepth", "audio", "source", "platform", "subformat", "tag"]);
-    expect(ANIBT_TAG_PRESETS.codec).toEqual(["HEVC", "AVC", "AV1"]);
-    expect(ANIBT_TAG_PRESETS.platform).toContain("CTHP");
+    expect(ANIBT_TAG_PRESETS.codec).toEqual(["HEVC", "AVC", "AV1", "VP9"]);
+    expect(ANIBT_TAG_PRESETS.audio).toContain("EAC3");
+    expect(ANIBT_TAG_PRESETS.source).toEqual(["WEB-DL", "WEBRip", "BDRip", "TVRip"]);
+    expect(ANIBT_TAG_PRESETS.platform).toEqual(expect.arrayContaining(["CTHP", "AMZN", "ADN", "TVer", "DSNP", "HIDIVE", "U-NEXT"]));
+    expect(ANIBT_TAG_PRESETS.subformat).toEqual(["PGS", "ASS", "SRT"]);
     expect(ANIBT_TAG_PRESETS.tag).toEqual([]);
     for (const dimension of ANIBT_TAG_DIMENSIONS) expect(dimensionLabel(dimension)).not.toBe(dimension);
     expect(dimensionLabel("tag")).toBe(t("anibtTags.dimension.tag"));
     expect(tagValueMeaning("platform", "nf")).toBe(t("anibtTags.value.platform.NF"));
+    expect(tagValueMeaning("platform", "dsnp")).toBe(t("anibtTags.value.platform.DSNP"));
     expect(tagValueMeaning("tag", "NF")).toBeUndefined();
   });
 

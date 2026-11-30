@@ -178,3 +178,4 @@ frontend/scripts/snapshot-mutants-*/
 
 # TypeScript incremental build state
 *.tsbuildinfo
+.pnpm-store/

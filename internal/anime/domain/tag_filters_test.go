@@ -79,13 +79,13 @@ func TestResolveTagFiltersStoredValueAndDefault(t *testing.T) {
 	}
 }
 
-// A rule saved while a customTag value was unclassified (`tag:HEVC`) keeps
+// A rule saved while a customTag value was unclassified (`tag:VP9`) keeps
 // working once the classification table lists it: the validator accepts and
 // normalizes it, resolution reads it under the new dimension (deduplicated
 // against an entry already there), and matching groups it with that
 // dimension, so OR applies within codec and AND across dimensions.
 func TestAniBTRuleTagsReclassifyAfterTableUpdate(t *testing.T) {
-	raw := json.RawMessage(`{"anibt":{"require":["tag:HEVC","codec:AVC","tag:BDRip"],"exclude":["tag:baha"]},"title":{"require":[],"exclude":[]}}`)
+	raw := json.RawMessage(`{"anibt":{"require":["tag:VP9","codec:AVC","tag:BDRip"],"exclude":["tag:baha"]},"title":{"require":[],"exclude":[]}}`)
 	if err := ValidateSectionValue(SectionTagFilters, raw); err != nil {
 		t.Fatalf("validator rejected a pre-classification rule: %v", err)
 	}
@@ -93,7 +93,7 @@ func TestAniBTRuleTagsReclassifyAfterTableUpdate(t *testing.T) {
 	if err := json.Unmarshal(NormalizeTagFilterRulesJSON(raw), &normalized); err != nil {
 		t.Fatal(err)
 	}
-	wantRequire := []string{"codec:HEVC", "codec:AVC", "tag:BDRip"}
+	wantRequire := []string{"codec:VP9", "codec:AVC", "source:BDRip"}
 	wantExclude := []string{"platform:baha"}
 	if strings.Join(normalized.Anibt.Require, ",") != strings.Join(wantRequire, ",") || strings.Join(normalized.Anibt.Exclude, ",") != strings.Join(wantExclude, ",") {
 		t.Fatalf("normalized = %#v", normalized.Anibt)
@@ -104,7 +104,7 @@ func TestAniBTRuleTagsReclassifyAfterTableUpdate(t *testing.T) {
 		t.Fatalf("folded = %#v", folded)
 	}
 	override := NormalizeTagFiltersOverrideJSON(json.RawMessage(`{"mode":"replace","value":` + string(raw) + `}`))
-	if !strings.Contains(string(override), `"codec:HEVC"`) || strings.Contains(string(override), `"tag:HEVC"`) {
+	if !strings.Contains(string(override), `"codec:VP9"`) || strings.Contains(string(override), `"tag:VP9"`) {
 		t.Fatalf("override = %s", override)
 	}
 	resolved, err := ResolveTagFilters(OverrideValue{Value: raw})
@@ -112,14 +112,14 @@ func TestAniBTRuleTagsReclassifyAfterTableUpdate(t *testing.T) {
 		t.Fatalf("resolved = %#v, %v", resolved, err)
 	}
 	// A release frozen with the old `tag:` form and one with the new form both
-	// satisfy codec through either value (OR), and still need tag:BDRip (AND).
-	row := TagFilterRow{Require: []string{"tag:HEVC", "codec:AVC", "tag:BDRip"}, Exclude: []string{}}
-	for _, item := range []acquisitiondomain.FeedItem{anibtItem("tag:AVC", "tag:BDRip"), anibtItem("codec:HEVC", "tag:BDRip")} {
+	// satisfy codec through either value (OR), and still need the source (AND).
+	row := TagFilterRow{Require: []string{"tag:VP9", "codec:AVC", "tag:BDRip"}, Exclude: []string{}}
+	for _, item := range []acquisitiondomain.FeedItem{anibtItem("tag:VP9", "tag:BDRip"), anibtItem("codec:AVC", "source:BDRip")} {
 		if code, detail := AniBTTagFilterReason(item, row); code != "" {
 			t.Fatalf("%v: got (%q, %q), want pass", item.AniBTTags.Tags, code, detail)
 		}
 	}
-	if code, detail := AniBTTagFilterReason(anibtItem("codec:AVC"), row); code != ReasonAniBTTagWhitelistUnmet || detail != "missing: tag:BDRip" {
+	if code, detail := AniBTTagFilterReason(anibtItem("codec:AVC"), row); code != ReasonAniBTTagWhitelistUnmet || detail != "missing: source:BDRip" {
 		t.Fatalf("got (%q, %q)", code, detail)
 	}
 }

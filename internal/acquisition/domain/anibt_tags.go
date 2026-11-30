@@ -108,12 +108,12 @@ var anibtTagFields = map[string]string{
 // keyed by the case-folded value. The value token itself is never rewritten.
 var anibtCustomTagDimensions = func() map[string]string {
 	table := map[string][]string{
-		AniBTDimensionCodec:     {"HEVC", "AVC", "AV1"},
+		AniBTDimensionCodec:     {"HEVC", "AVC", "AV1", "VP9"},
 		AniBTDimensionBitDepth:  {"10bit", "8bit"},
-		AniBTDimensionAudio:     {"AAC", "FLAC", "OPUS"},
-		AniBTDimensionSource:    {"WEB-DL", "WEBRip"},
-		AniBTDimensionPlatform:  {"CR", "Baha", "B-Global", "BILIBILI", "ABEMA", "NF", "CTHP"},
-		AniBTDimensionSubFormat: {"PGS"},
+		AniBTDimensionAudio:     {"AAC", "FLAC", "OPUS", "EAC3"},
+		AniBTDimensionSource:    {"WEB-DL", "WEBRip", "BDRip", "TVRip"},
+		AniBTDimensionPlatform:  {"CR", "Baha", "B-Global", "BILIBILI", "ABEMA", "NF", "CTHP", "AMZN", "ADN", "TVer", "DSNP", "HIDIVE", "U-NEXT"},
+		AniBTDimensionSubFormat: {"PGS", "ASS", "SRT"},
 	}
 	result := map[string]string{}
 	for dimension, values := range table {

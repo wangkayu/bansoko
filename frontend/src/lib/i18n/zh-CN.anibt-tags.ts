@@ -77,6 +77,9 @@ export const anibtTagsCopy = {
       BILIBILI: "哔哩哔哩源",
       ABEMA: "ABEMA 源",
       NF: "Netflix 源",
+      AMZN: "Amazon Prime Video 源",
+      ADN: "Animation Digital Network 源",
+      DSNP: "Disney+ 源",
     },
     subformat: {
       PGS: "图形字幕",

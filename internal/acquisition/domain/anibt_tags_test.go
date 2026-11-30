@@ -26,7 +26,7 @@ func TestExtractAniBTTagsCurrentNamespace(t *testing.T) {
 		diagnostic string
 	}{
 		{"multi-value language and customTag", []string{"resolution:1080p", "language:CHS", "language:CHT", "subtitle:INTERNAL", "format:MKV", "codec:HEVC", "bitdepth:10bit", "source:WEBRip", "audio:AAC"}, ""},
-		{"second release", []string{"resolution:1080p", "language:CHS", "language:CHT", "subtitle:INTERNAL", "format:MKV", "codec:AV1", "tag:BDRip", "audio:OPUS"}, ""},
+		{"second release", []string{"resolution:1080p", "language:CHS", "language:CHT", "subtitle:INTERNAL", "format:MKV", "codec:AV1", "source:BDRip", "audio:OPUS"}, ""},
 		{"subtitle NONE has no language; duplicate customTag folds", []string{"resolution:720p", "subtitle:NONE", "format:MP4", "codec:AVC", "source:WEB-DL"}, ""},
 		{"current namespace without tag fields", []string{}, AniBTTagDiagnosticTagsAbsent},
 	}
@@ -93,10 +93,12 @@ func TestExtractAniBTTagsDropsOversizedValues(t *testing.T) {
 
 func TestClassifyAniBTCustomTagUsesTableCaseInsensitively(t *testing.T) {
 	cases := map[string]string{
-		"HEVC": "codec", " hevc ": "codec", "AV1": "codec", "10BIT": "bitdepth", "8bit": "bitdepth",
-		"flac": "audio", "Opus": "audio", "web-dl": "source", "WEBRip": "source",
+		"HEVC": "codec", " hevc ": "codec", "AV1": "codec", " vp9 ": "codec", "10BIT": "bitdepth", "8bit": "bitdepth",
+		"flac": "audio", "Opus": "audio", "EAC3": "audio",
+		"web-dl": "source", "WEBRip": "source", "BDRip": "source", "TVRip": "source",
 		"cr": "platform", "Baha": "platform", "B-Global": "platform", "bilibili": "platform", "ABEMA": "platform", "NF": "platform", "CTHP": "platform",
-		"PGS": "subformat", "BDRip": "tag", "x265": "tag",
+		"AMZN": "platform", "ADN": "platform", "tver": "platform", "DSNP": "platform", "HIDIVE": "platform", "U-NEXT": "platform",
+		"PGS": "subformat", "ASS": "subformat", "SRT": "subformat", "2160p": "tag", "x265": "tag",
 	}
 	for value, want := range cases {
 		if got := ClassifyAniBTCustomTag(value); got != want {
@@ -107,8 +109,10 @@ func TestClassifyAniBTCustomTagUsesTableCaseInsensitively(t *testing.T) {
 		{Space: AniBTNamespaceV1, Local: "customTag", Value: "hevc"},
 		{Space: AniBTNamespaceV1, Local: "customTag", Value: "HEVC"},
 		{Space: AniBTNamespaceV1, Local: "customTag", Value: "Pinyin"},
+		{Space: AniBTNamespaceV1, Local: "resolution", Value: "4K"},
+		{Space: AniBTNamespaceV1, Local: "customTag", Value: "2160p"},
 	})
-	if !reflect.DeepEqual(set.Tags, []string{"codec:hevc", "tag:Pinyin"}) {
+	if !reflect.DeepEqual(set.Tags, []string{"codec:hevc", "tag:Pinyin", "resolution:4K", "tag:2160p"}) {
 		t.Fatalf("tags = %#v", set.Tags)
 	}
 }

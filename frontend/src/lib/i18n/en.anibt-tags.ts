@@ -79,6 +79,9 @@ export const enAnibtTagsCopy = {
       BILIBILI: "Bilibili source",
       ABEMA: "ABEMA source",
       NF: "Netflix source",
+      AMZN: "Amazon Prime Video source",
+      ADN: "Animation Digital Network source",
+      DSNP: "Disney+ source",
     },
     subformat: {
       PGS: "Image-based subtitles",
