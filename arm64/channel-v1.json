@@ -1,11 +1,11 @@
 {
   "schema_version": "update-channel-1",
   "channel": "test",
-  "release_id": "v0.3.1-test.333",
-  "version": "0.3.1-test.333",
-  "release_sequence": 333,
-  "manifest_url": "https://raw.githubusercontent.com/wangkayu/bansoko/update-channel-test/arm64/0.3.1-test.333/release-manifest.json",
-  "manifest_digest": "052ba4c1386dc9f7c921cedbfeef651aaa0768869f363c4ab5fa6fe5ad081df8",
-  "source_commit": "6e1472c976e4793ff119ef5bdcfefbf186b22e3e",
-  "published_at": "2026-11-29T15:46:40Z"
+  "release_id": "v0.3.2-test.335",
+  "version": "0.3.2-test.335",
+  "release_sequence": 335,
+  "manifest_url": "https://raw.githubusercontent.com/wangkayu/bansoko/update-channel-test/arm64/0.3.2-test.335/release-manifest.json",
+  "manifest_digest": "92a0d37ae91d7e3e1ffc716b81259e15cef45fc645871b248a40cb74427cae39",
+  "source_commit": "7fdd507446255552f135df210056cf4396768829",
+  "published_at": "2026-11-29T17:49:20Z"
 }
